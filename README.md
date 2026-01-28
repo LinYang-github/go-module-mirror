@@ -21,7 +21,8 @@ go-module-mirror/
 │   ├── verify.sh / .ps1            # 完整性校验
 │   └── import_from_gomod.sh / .ps1 # 批量导入
 ├── docs/                # 操作流程文档
-│   ├── offline-usage.md # 离线部署与使用指南 (NEW!)
+│   ├── offline-usage.md # 离线部署与使用指南
+│   ├── maintenance.md   # 日常维护与增量同步 (NEW!)
 │   └── ...
 ├── VERSION              # 当前镜像版本
 └── CHANGELOG.md         # 变更记录
