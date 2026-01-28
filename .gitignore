@@ -1,0 +1,40 @@
+# --- OS & IDE ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+Thumbs.db
+
+# --- Go Build Artifacts ---
+*.exe
+*.test
+*.out
+*.prof
+
+# --- Go Module Mirror Specifics ---
+# Strategy: Only commit the compressed zip archives (cache/download).
+# We IGNORE unpacked source code to keep the git repo size manageable.
+# When a user runs `go build`, Go will automatically unpack zips from cache.
+
+# 1. Ignore EVERYTHING in pkg/mod first
+pkg/mod/*
+
+# 2. But whitelist (keep) the cache directory
+!pkg/mod/cache/
+
+# 3. Ignore internal lock files and vcs metadata in cache
+pkg/mod/cache/lock
+pkg/mod/cache/vcs/
+
+# 4. Also ignore the unpacked 'sumdb' unless you specifically need it
+# (Usually safe to ignore as it's verifiable via go.sum)
+pkg/mod/sumdb/
+
+# --- Standard Go Ignores ---
+vendor/
+go.work
+go.work.sum
