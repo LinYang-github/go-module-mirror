@@ -21,6 +21,8 @@ go-module-mirror/
 │   ├── verify.sh / .ps1            # 完整性校验
 │   └── import_from_gomod.sh / .ps1 # 批量导入
 ├── docs/                # 操作流程文档
+│   ├── offline-usage.md # 离线部署与使用指南 (NEW!)
+│   └── ...
 ├── VERSION              # 当前镜像版本
 └── CHANGELOG.md         # 变更记录
 ```
@@ -73,7 +75,11 @@ go-module-mirror/
 
 ## 📦 如何在内网项目中使用
 
-在内网构建服务器或开发机上，配置 `GOPROXY` 为 `off` 并将 `GOMODCACHE` 指向本仓库的 `pkg/mod` 目录。
-如果是只读挂载，请确保构建工具通过 `GOPROXY=file://...` 或直接利用预解压机制（注：本仓库默认只存 zip，建议配合简单的文件服务器使用）。
+**详细部署指南请参阅 [docs/offline-usage.md](docs/offline-usage.md)**
 
-详情请参考 `docs/` 下的指南。
+简要配置：
+```bash
+export GOPROXY=off
+export GOMODCACHE=/path/to/go-module-mirror/pkg/mod
+export GOSUMDB=off
+```
