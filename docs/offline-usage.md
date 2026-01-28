@@ -97,3 +97,49 @@ A: 可以在 CI 流水线的第一步，将镜像目录 `cp` 到当前 Workspace
 
 **Q: 为什么 git clean 会报错 Permission denied？**
 A: Go 将下载的模块文件默认设置为只读（Rx）。如果不使用 `sudo`，git clean 无法删除这些已解压的只读文件。请使用 `sudo git clean` 或手动 `chmod` 后再删。
+
+---
+
+## 5. 进阶：搭建内网 GOPROXY 服务（多人共享）
+
+如果内网开发人员较多，不想每个人都拷贝一份镜像，可以在一台服务器上搭建**中心化的 Go Proxy 服务**。
+
+### 原理
+Go Proxy 协议本质是**静态文件下载**。我们的 `pkg/mod/cache/download` 目录结构恰好符合 GOPROXY 协议规范，只需用一个 HTTP 服务暴露它即可。
+
+### 使用 Python 启动静态文件服务（零依赖）
+
+在部署了镜像仓库的服务器上执行：
+
+```bash
+cd /opt/go-module-mirror/pkg/mod/cache/download
+python3 -m http.server 8000 --bind 0.0.0.0
+```
+
+> **提示**：
+> - `8000` 是端口号，可自定义。
+> - `--bind 0.0.0.0` 允许局域网内其他机器访问。
+> - 如需后台运行，请使用 `nohup ... &` 或 `systemd` 管理。
+
+### 开发者客户端配置
+
+内网开发者只需设置 `GOPROXY` 指向该服务地址：
+
+```bash
+# 假设服务器 IP 为 192.168.1.100
+export GOPROXY=http://192.168.1.100:8000
+export GOSUMDB=off
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:GOPROXY = "http://192.168.1.100:8000"
+$env:GOSUMDB = "off"
+```
+
+之后运行 `go build` 时，Go 会自动从该 HTTP 服务下载依赖，无需在每台开发机上存放完整镜像。
+
+### 生产环境建议
+
+- **Nginx/Caddy**：如果需要更高的并发能力或 HTTPS 支持，建议替换 Python 自带方案为专业 Web 服务器。
+- **自启动**：使用 `systemd` 或 `supervisor` 将服务配置为开机自启。
